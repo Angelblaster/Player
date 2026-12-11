@@ -498,6 +498,37 @@ std::string FileFinder::FindFont(std::string_view name) {
 	return find_generic(args);
 }
 
+#ifdef EP_FS_NON_ASCII_NAMES_UNSUPPORTED
+namespace {
+	// Game for which the notice was already shown
+	std::string non_ascii_notice_shown_for;
+
+	/**
+	 * Tells the user once per game why the file is missing when the game was
+	 * launched from a directory and the file has a non-ASCII name.
+	 */
+	void ShowNonAsciiNameNotice(std::string_view name) {
+		if (Utils::StringIsAscii(name)) {
+			return;
+		}
+
+		auto game_fs = FileFinder::Game();
+		if (!game_fs || !game_fs.IsFeatureSupported(Filesystem::Feature::Write)) {
+			// Archives are not affected
+			return;
+		}
+
+		std::string game_path = game_fs.GetFullPath();
+		if (game_path == non_ascii_notice_shown_for) {
+			return;
+		}
+		non_ascii_notice_shown_for = game_path;
+
+		Output::Warning("한글 이름 파일은 폴더에서 읽을 수 없습니다. 게임을 ZIP으로 넣어 주세요.");
+	}
+}
+#endif
+
 Filesystem_Stream::InputStream open_generic(std::string_view dir, std::string_view name, DirectoryTree::Args& args) {
 	if (!Tr::GetCurrentTranslationId().empty()) {
 		auto tr_fs = Tr::GetCurrentTranslationFilesystem();
@@ -514,6 +545,11 @@ Filesystem_Stream::InputStream open_generic(std::string_view dir, std::string_vi
 			Output::Debug("Cannot find: {}/{}", dir, name);
 		}
 	}
+#ifdef EP_FS_NON_ASCII_NAMES_UNSUPPORTED
+	if (!is) {
+		ShowNonAsciiNameNotice(name);
+	}
+#endif
 	return is;
 }
 

@@ -29,7 +29,6 @@
 #include "system.h"
 #include "output.h"
 #include "platform.h"
-#include "utils.h"
 
 #ifdef USE_CUSTOM_FILEBUF
 #  include <sys/stat.h>
@@ -126,32 +125,13 @@ bool NativeFilesystem::GetDirectoryContent(std::string_view path, std::vector<Di
 		return false;
 	}
 
-#ifdef EP_FS_PROBE_UNLISTED
-	// Diagnostics for file systems that do not enumerate all entries
-	int non_ascii_entries = 0;
-#endif
-
-	for (;;) {
-		errno = 0;
-		if (!dir.Read()) {
-			break;
-		}
-
+	while (dir.Read()) {
 		const auto& name = dir.GetEntryName();
 		Platform::FileType type = dir.GetEntryType();
 
 		if (name == "." || name == "..") {
 			continue;
 		}
-
-#ifdef EP_FS_PROBE_UNLISTED
-		if (!Utils::StringIsAscii(name)) {
-			if (non_ascii_entries < 3) {
-				Output::Debug("Directory {}: Entry with non-ASCII name: {}", p, name);
-			}
-			++non_ascii_entries;
-		}
-#endif
 
 		bool is_directory = false;
 		if (type == Platform::FileType::Directory) {
@@ -164,15 +144,6 @@ bool NativeFilesystem::GetDirectoryContent(std::string_view path, std::vector<Di
 			name,
 			is_directory ? DirectoryTree::FileType::Directory : DirectoryTree::FileType::Regular);
 	}
-
-#ifdef EP_FS_PROBE_UNLISTED
-	// ENOENT signals the regular end of the directory in newlib
-	int read_errno = errno;
-	if (read_errno != 0 && read_errno != ENOENT) {
-		Output::Debug("Directory {}: Enumeration ended with an error after {} entries: {}", p, entries.size(), ::strerror(read_errno));
-	}
-	Output::Debug("Directory {}: {} entries ({} with non-ASCII name)", p, entries.size(), non_ascii_entries);
-#endif
 
 	return true;
 }
