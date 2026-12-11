@@ -166,47 +166,50 @@ Filesystem_Stream::FdStreamBuf::int_type Filesystem_Stream::FdStreamBuf::underfl
 std::streambuf::pos_type Filesystem_Stream::FdStreamBuf::seekoff(std::streambuf::off_type offset, std::ios_base::seekdir dir, std::ios_base::openmode mode) {
 	// Not implemented for writing
 	assert(is_read);
+	(void)mode;
 
-	if (dir == std::ios_base::beg) {
-		offset = offset - file_offset + bytes_remaining();
-		dir = std::ios_base::cur;
-	}
-
-	if (dir == std::ios_base::cur) {
-		if (offset < 0) {
-			auto dist = std::distance(gptr(), gptr() - offset);
-			if (gptr() + offset < eback()) {
-				// Not cached: Outside of the buffer: Reposition the stream
-				file_offset = lseek(fd, -dist - bytes_remaining(), SEEK_CUR);
-				clear_buffer();
-			} else {
-				setg(buffer.begin(), gptr() - dist, egptr());
-			}
-		} else if (offset > 0) {
-			auto dist = std::distance(gptr(), gptr() + offset);
-			if (gptr() + offset > egptr()) {
-				// Not cached: Outside of the buffer: Reposition the stream
-				file_offset = lseek(fd, dist - bytes_remaining(), SEEK_CUR);
-				clear_buffer();
-			} else {
-				setg(buffer.begin(), gptr() + dist, egptr());
-			}
-		}
-		return file_offset - bytes_remaining();
-	} else {
+	if (dir == std::ios_base::end) {
 		// Not cached: Seek to end
-		clear_buffer();
-		file_offset = lseek(fd, offset, SEEK_END);
-
-		if (file_offset < 0) {
-			file_offset = 0;
+		auto new_offset = lseek(fd, offset, SEEK_END);
+		if (new_offset < 0) {
+			// The position did not change
 			return -1;
 		}
+
+		file_offset = new_offset;
+		clear_buffer();
 
 		return file_offset;
 	}
 
-	assert(false);
+	// Position of the next byte returned by the stream
+	// (file_offset is the position of the file descriptor: the end of the buffer)
+	const std::streambuf::off_type cur_pos = file_offset - bytes_remaining();
+
+	if (dir == std::ios_base::beg) {
+		offset -= cur_pos;
+	}
+
+	// Only the range [eback, egptr) contains data of the file
+	const std::streambuf::off_type cached_before = gptr() - eback();
+	const std::streambuf::off_type cached_after = egptr() - gptr();
+
+	if (offset >= -cached_before && offset <= cached_after) {
+		// Cached: Inside of the buffer
+		setg(eback(), gptr() + offset, egptr());
+	} else {
+		// Not cached: Outside of the buffer: Reposition the stream
+		auto new_offset = lseek(fd, cur_pos + offset, SEEK_SET);
+		if (new_offset < 0) {
+			// The position did not change
+			return -1;
+		}
+
+		file_offset = new_offset;
+		clear_buffer();
+	}
+
+	return file_offset - bytes_remaining();
 }
 
 std::streambuf::pos_type Filesystem_Stream::FdStreamBuf::seekpos(std::streambuf::pos_type pos, std::ios_base::openmode mode) {
@@ -242,7 +245,10 @@ int Filesystem_Stream::FdStreamBuf::sync() {
 }
 
 void Filesystem_Stream::FdStreamBuf::clear_buffer() {
-	setg(buffer.begin(), buffer.end(), buffer.end());
+	// All pointers are set to the end: The buffer contains no data of the file.
+	// When eback points to the begin a seek backwards is considered as cached
+	// and the stream returns the old content of the buffer.
+	setg(buffer.end(), buffer.end(), buffer.end());
 }
 
 ssize_t Filesystem_Stream::FdStreamBuf::bytes_remaining() const {
