@@ -1,0 +1,114 @@
+name: Switch Build (Korean)
+
+# Builds the Nintendo Switch homebrew (easyrpg-player.nro) with the Korean patch.
+# The EasyRPG toolchain (ICU, FluidSynth, ...) is built once from the official
+# buildscripts and cached afterwards.
+
+on:
+  push:
+    branches:
+      - master
+      - korean-patch
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Pinned commit of https://github.com/EasyRPG/buildscripts
+  BUILDSCRIPTS_REF: 84cf2f449a0d1c09f17d2bbf3d28f4f573aa718a
+
+jobs:
+  switch:
+    name: Nintendo Switch (nro)
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+
+    steps:
+      - name: Install host tools
+        run: |
+          export DEBIAN_FRONTEND="noninteractive"
+          apt-get update
+          apt-get install -yqq --no-install-recommends --no-install-suggests \
+            ca-certificates build-essential cmake ninja-build meson git \
+            autoconf autoconf-archive automake autotools-dev libtool \
+            sed gawk patch perl pkg-config curl unzip zip python3 python3-pip
+          pip3 config set global.break-system-packages true || true
+          pip3 install --upgrade meson || true
+
+      - name: Clone Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mark workspace as safe for git
+        run: git config --global --add safe.directory '*'
+
+      - name: Clone buildscripts
+        uses: actions/checkout@v4
+        with:
+          repository: EasyRPG/buildscripts
+          ref: ${{ env.BUILDSCRIPTS_REF }}
+          path: buildscripts
+
+      - name: Cache toolchain
+        id: toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            buildscripts/switch/include
+            buildscripts/switch/lib
+            buildscripts/switch/share
+            buildscripts/switch/bin
+          key: easyrpg-toolchain-switch-${{ env.BUILDSCRIPTS_REF }}-v1
+
+      - name: Build toolchain (only when not cached)
+        if: steps.toolchain.outputs.cache-hit != 'true'
+        run: |
+          cd buildscripts/switch
+          ./0_build_everything.sh
+
+      - name: Configure
+        run: |
+          VER="(KO, $(date +%Y-%m-%d))"
+          cmake -G Ninja -S . -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/Switch.cmake" \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DPLAYER_PREFIX_PATH_APPEND="$PWD/buildscripts/switch" \
+            -DPLAYER_BUILD_LIBLCF=ON \
+            -DPLAYER_VERSION_APPEND="$VER"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Package
+        run: |
+          mkdir -p dist/switch/easyrpg-player dist/debug
+          cp build/easyrpg-player.nro dist/switch/easyrpg-player/
+          cp builds/switch/README_KO.txt dist/switch/easyrpg-player/ 2>/dev/null || true
+          # Unstripped executable: only needed to analyse crash reports
+          cp build/easyrpg-player.elf dist/debug/ 2>/dev/null || cp build/easyrpg-player dist/debug/easyrpg-player.elf 2>/dev/null || true
+          ls -la dist/switch/easyrpg-player dist/debug
+
+      - name: Upload nro
+        uses: actions/upload-artifact@v4
+        with:
+          name: easyrpg-player-switch-ko
+          path: dist/switch
+
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: easyrpg-player-switch-ko-debug
+          path: dist/debug
+          if-no-files-found: ignore
