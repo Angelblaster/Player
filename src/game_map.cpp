@@ -337,14 +337,14 @@ std::unique_ptr<lcf::rpg::Map> Game_Map::LoadMapFile(int map_id) {
 		map_file = FileFinder::Game().FindFile(map_name);
 
 		if (map_file.empty()) {
-			Output::Error("Loading of Map {} failed.\nThe map was not found.", map_name);
+			Output::Error("맵 {} 불러오기에 실패했습니다.\n맵을 찾을 수 없습니다.", map_name);
 			return nullptr;
 		}
 	}
 
 	auto map_stream = FileFinder::Game().OpenInputStream(map_file);
 	if (!map_stream) {
-		Output::Error("Loading of Map {} failed.\nMap not readable.", map_name);
+		Output::Error("맵 {} 불러오기에 실패했습니다.\n맵을 읽을 수 없습니다.", map_name);
 		return nullptr;
 	}
 

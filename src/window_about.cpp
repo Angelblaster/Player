@@ -32,17 +32,17 @@ Window_About::Window_About(int ix, int iy, int iwidth, int iheight) :
 
 void Window_About::Refresh() {
 	std::vector<std::string> about_msg = {
-		"EasyRPG Player is a RPG Maker 2000/2003",
-		"interpreter.",
-		"Licensed under the GPLv3.",
+		"EasyRPG Player는 RPG 만들기 2000/2003",
+		"게임 실행기입니다.",
+		"GPLv3 라이선스로 배포됩니다.",
 		"",
 		"v" + Version::GetVersionString(true, true),
 		"",
-		"Website: easyrpg.org",
-		"Contact us: easyrpg.org/contact",
+		"웹사이트: easyrpg.org",
+		"문의: easyrpg.org/contact",
 		"",
-		"Bugs: github.com/EasyRPG/Player/issues",
-		"Contribute: easyrpg.org/contribute",
+		"버그 제보: github.com/EasyRPG/Player/issues",
+		"기여하기: easyrpg.org/contribute",
 	};
 
 	for (size_t i = 0; i < about_msg.size(); ++i) {

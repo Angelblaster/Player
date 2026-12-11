@@ -170,14 +170,14 @@ void Window_GameList::DrawErrorText(bool show_dotdot) {
 		"Ensure through the dev tools of your browser that",
 		"the file is at the correct location.",
 #else
-		"With EasyRPG Player you can play games created",
-		"with RPG Maker 2000 and RPG Maker 2003.",
+		"EasyRPG Player로 RPG 만들기 2000과 2003으로",
+		"만든 게임을 플레이할 수 있습니다.",
 		"",
-		"These games have an RPG_RT.ldb and they can be",
-		"extracted or in ZIP archives.",
+		"게임 폴더에는 RPG_RT.ldb 파일이 있으며,",
+		"폴더째로 또는 ZIP 압축 파일로 넣으면 됩니다.",
 		"",
-		"Newer engines such as RPG Maker XP, VX, MV and MZ",
-		"are not supported."
+		"RPG 만들기 XP, VX, MV, MZ 같은 최신 엔진은",
+		"지원하지 않습니다."
 #endif
 	};
 
@@ -186,7 +186,7 @@ void Window_GameList::DrawErrorText(bool show_dotdot) {
 #ifdef __EMSCRIPTEN__
 	contents->TextDraw(0, y, Font::ColorKnockout, "The game was not found.");
 #else
-	contents->TextDraw(0, y, Font::ColorKnockout, "No games found in the current directory.");
+	contents->TextDraw(0, y, Font::ColorKnockout, "현재 폴더에서 게임을 찾지 못했습니다.");
 #endif
 
 	y += 14 * 2;

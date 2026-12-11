@@ -614,7 +614,7 @@ void Game_System::OnSeReady(FileRequestResult* result, lcf::rpg::Sound se, bool 
 	}
 
 	if (!se_cache) {
-		Output::Warning("Sound {}: Format not supported", result->file);
+		Output::Warning("효과음 {}: 지원하지 않는 형식", result->file);
 		return;
 	}
 
@@ -634,7 +634,7 @@ void Game_System::OnSeInelukiReady(FileRequestResult* result, lcf::rpg::Sound se
 	}
 
 	if (!se_cache) {
-		Output::Warning("Sound {}: Format not supported", result->file);
+		Output::Warning("효과음 {}: 지원하지 않는 형식", result->file);
 		return;
 	}
 

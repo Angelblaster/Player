@@ -172,7 +172,7 @@ static void HandleErrorOutput(const std::string& err) {
 	BitmapRef surface = DisplayUi->GetDisplaySurface();
 	surface->FillRect(surface->GetRect(), Color(255, 0, 0, 128));
 
-	std::string error = err + "\nPress [ENTER] key to exit...";
+	std::string error = err + "\n아무 버튼이나 누르면 종료합니다...";
 
 	Text::Draw(*surface, 11, 11, *Font::DefaultBitmapFont(), Color(0, 0, 0, 255), error);
 	Text::Draw(*surface, 10, 10, *Font::DefaultBitmapFont(), Color(255, 255, 255, 255), error);
@@ -270,7 +270,7 @@ void Output::ToggleLog() {
 
 void Output::ErrorStr(std::string const& err) {
 	WriteLog(LogLevel::Error, err);
-	std::string error = "Error:\n" + err + "\n\nEasyRPG Player will close now.";
+	std::string error = "오류:\n" + err + "\n\nEasyRPG Player를 종료합니다.";
 
 	static bool recursive_call = false;
 	if (!recursive_call && DisplayUi) {

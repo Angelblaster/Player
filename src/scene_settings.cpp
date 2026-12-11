@@ -63,20 +63,20 @@ void Scene_Settings::CreateTitleGraphic() {
 void Scene_Settings::CreateMainWindow() {
 	root_options.clear();
 	root_options.insert(root_options.end(), {
-		{ Window_Settings::eVideo,	"Video" },
-		{ Window_Settings::eAudio,	"Audio" },
-		{ Window_Settings::eInput,	"Input"},
-		{ Window_Settings::eEngine,	"Engine"},
-		{ Window_Settings::eLicense,"License"},
-		{ Window_Settings::eSave,	"<Save Settings>"}
+		{ Window_Settings::eVideo,	"비디오" },
+		{ Window_Settings::eAudio,	"오디오" },
+		{ Window_Settings::eInput,	"입력"},
+		{ Window_Settings::eEngine,	"엔진"},
+		{ Window_Settings::eLicense,"라이선스"},
+		{ Window_Settings::eSave,	"<설정 저장>"}
 	});
 
 	if (Player::translation.HasTranslations() && Scene::Peek()->type != Scene::Title && Scene::Peek()->type != Scene::LanguageMenu) {
-		root_options.insert(root_options.begin() + 3, { Window_Settings::eLanguage, "Language" });
+		root_options.insert(root_options.begin() + 3, { Window_Settings::eLanguage, "언어" });
 	}
 
 	if (Scene::Find(Scene::Title)) {
-		root_options.insert(root_options.end(), { Window_Settings::eEnd, "<Exit Game>" });
+		root_options.insert(root_options.end(), { Window_Settings::eEnd, "<게임 종료>" });
 	}
 
 	std::vector<std::string> options;
@@ -109,18 +109,18 @@ void Scene_Settings::CreateOptionsWindow() {
 	input_window = std::make_unique<Window_InputSettings>(Player::menu_offset_x, 32, MENU_WIDTH, Player::screen_height - 32 * 3);
 	input_window->SetHelpWindow(help_window.get());
 
-	std::vector<std::string> input_mode_items = {"Add", "Remove", "Reset"};
+	std::vector<std::string> input_mode_items = {"추가", "제거", "초기화"};
 	input_mode_window = std::make_unique<Window_Command_Horizontal>(input_mode_items, MENU_WIDTH - 32 * 2);
 	input_mode_window->SetX(Player::menu_offset_x + 32);
 	input_mode_window->SetY(Player::screen_height - 32);
 	input_mode_window->SetHelpWindow(help_window.get());
 	input_mode_window->UpdateHelpFn = [](Window_Help& win, int index) {
 		if (index == 0) {
-			win.SetText("Add a new keybinding");
+			win.SetText("새 키 설정을 추가합니다");
 		} else if (index == 1) {
-			win.SetText("Remove a keybinding");
+			win.SetText("키 설정을 제거합니다");
 		} else if (index == 2) {
-			win.SetText("Reset the keybindings to the default");
+			win.SetText("키 설정을 기본값으로 되돌립니다");
 		}
 	};
 
@@ -175,7 +175,7 @@ void Scene_Settings::SetMode(Window_Settings::UiMode new_mode) {
 			input_mode_window->SetActive(true);
 			input_mode_window->SetVisible(true);
 			input_help_window->SetVisible(true);
-			input_help_window->SetText("Emergency reset: Hold 4 keys and follow instructions");
+			input_help_window->SetText("긴급 초기화: 버튼 4개를 누른 채 안내를 따르세요");
 			RefreshInputActionAllowed();
 			break;
 		case Window_Settings::eInputButtonAdd:
@@ -184,7 +184,7 @@ void Scene_Settings::SetMode(Window_Settings::UiMode new_mode) {
 			input_window->SetInputButton(static_cast<Input::InputButton>(options_window->GetFrame().arg));
 			input_mode_window->SetVisible(true);
 			input_help_window->SetVisible(true);
-			input_help_window->SetText("Press a key to bind. To abort the mapping wait 3 seconds");
+			input_help_window->SetText("지정할 버튼을 누르세요. 취소: 3초간 기다리기");
 			break;
 		case Window_Settings::eInputButtonRemove:
 			help_window->SetVisible(true);
@@ -193,7 +193,7 @@ void Scene_Settings::SetMode(Window_Settings::UiMode new_mode) {
 			input_window->SetIndex(0);
 			input_mode_window->SetVisible(true);
 			input_help_window->SetVisible(true);
-			input_help_window->SetText("Select the keybinding you want to remove");
+			input_help_window->SetText("제거할 키 설정을 선택하세요");
 			break;
 		case Window_Settings::eAbout:
 			about_window->SetVisible(true);
@@ -391,7 +391,7 @@ void Scene_Settings::UpdateOptions() {
 				number_window->SetZ(options_window->GetZ() + 1);
 				number_window->SetOpacity(255);
 				number_window->SetActive(true);
-				help_window->SetText(fmt::format("Input a value from {} to {}", option.min_value, option.max_value));
+				help_window->SetText(fmt::format("{}에서 {} 사이의 값을 입력하세요", option.min_value, option.max_value));
 				options_window->SetActive(false);
 			} else if (option.mode == Window_Settings::eOptionPicker) {
 				picker_window.reset(new Window_Command(option.options_text));
@@ -515,7 +515,7 @@ void Scene_Settings::UpdateFont(bool mincho) {
 			} else {
 				auto& opt = options_window->GetCurrentOption();
 				opt.action = nullptr;
-				opt.value_text = "[Broken]";
+				opt.value_text = "[손상됨]";
 				opt.help2.clear();
 				options_window->DrawOption(options_window->GetIndex());
 			}
@@ -604,8 +604,8 @@ void Scene_Settings::UpdateButtonRemove() {
 bool Scene_Settings::RefreshInputEmergencyReset() {
 	if (Input::GetAllRawPressed().count() >= 4) {
 		if (input_reset_counter == 0) {
-			Output::InfoStr("Input emergency reset started");
-			Output::InfoStr("Hold the keys for 3 seconds");
+			Output::InfoStr("입력 긴급 초기화를 시작했습니다");
+			Output::InfoStr("버튼을 3초간 누르고 계세요");
 		}
 
 		input_reset_counter += static_cast<double>(DEFAULT_FPS) / Game_Clock::GetTargetGameFps();
@@ -613,21 +613,21 @@ bool Scene_Settings::RefreshInputEmergencyReset() {
 		if (input_reset_counter >= DEFAULT_FPS * 3) {
 			if (input_window->GetInputButton() == Input::InputButton::BUTTON_COUNT) {
 				// No last button yet: reset everything
-				Output::InfoStr("All buttons reset to default");
+				Output::InfoStr("모든 버튼을 기본값으로 되돌렸습니다");
 				if (input_window->GetActive()) {
 					input_window->SetIndex(0);
 				}
 				Input::ResetAllMappings();
 			} else {
-				Output::Info("Button {} reset to default", Input::kInputButtonNames.tag(input_window->GetInputButton()));
-				Output::Info("To reset all buttons hold 3 seconds longer");
+				Output::Info("[{}] 버튼을 기본값으로 되돌렸습니다", Input::kInputButtonDisplayNames.tag(input_window->GetInputButton()));
+				Output::Info("모든 버튼을 초기화하려면 3초 더 누르세요");
 				if (input_window->GetActive()) {
 					input_window->SetIndex(0);
 				}
 				input_window->ResetMapping();
 			}
 		} else if (input_reset_counter >= DEFAULT_FPS * 6) {
-			Output::InfoStr("All buttons reset to default");
+			Output::InfoStr("모든 버튼을 기본값으로 되돌렸습니다");
 			if (input_window->GetActive()) {
 				input_window->SetIndex(0);
 			}
@@ -635,7 +635,7 @@ bool Scene_Settings::RefreshInputEmergencyReset() {
 		}
 	} else {
 		if (input_reset_counter > 0) {
-			Output::InfoStr("Input emergency reset ended");
+			Output::InfoStr("입력 긴급 초기화를 마쳤습니다");
 			input_reset_counter = 0;
 		}
 	}
@@ -655,9 +655,9 @@ bool Scene_Settings::SaveConfig(bool silent) {
 
 	if (!cfg_out) {
 		if (silent) {
-			Output::Debug("Saving configuration file failed!");
+			Output::Debug("설정 파일을 저장하지 못했습니다!");
 		} else {
-			Output::Warning("Saving configuration file failed!");
+			Output::Warning("설정 파일을 저장하지 못했습니다!");
 		}
 		return false;
 	}
@@ -675,7 +675,7 @@ bool Scene_Settings::SaveConfig(bool silent) {
 	if (silent) {
 		Output::Debug("Configuration saved to {}", cfg_out.GetName());
 	} else {
-		Output::Info("Configuration saved to {}", cfg_out.GetName());
+		Output::Info("설정을 저장했습니다: {}", cfg_out.GetName());
 	}
 
 	return true;

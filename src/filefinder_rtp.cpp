@@ -319,11 +319,11 @@ Filesystem_Stream::InputStream FileFinder_RTP::Lookup(std::string_view dir, std:
 		if (is_rtp_asset) {
 			if (is && game_has_full_package_flag && !warning_broken_rtp_game_shown && !is_audio_asset) {
 				warning_broken_rtp_game_shown = true;
-				Output::Warning("This game claims it does not need the RTP, but actually uses files from it!");
+				Output::Warning("이 게임은 RTP가 필요 없다고 되어 있지만 실제로는 RTP 파일을 사용합니다!");
 			} else if (!is && !game_has_full_package_flag && !is_audio_asset) {
-				std::string msg = "Cannot find: {}/{}. " +
+				std::string msg = "찾을 수 없음: {}/{}. " +
 								  std::string(search_paths.empty() ?
-											  "Install RTP {} to resolve this warning." : "RTP {} was probably not installed correctly.");
+											  "RTP {}을 설치하면 이 경고가 사라집니다." : "RTP {}이 올바르게 설치되지 않은 것 같습니다.");
 				Output::Warning(msg, dir, name, Player::EngineVersion());
 			}
 		}

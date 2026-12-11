@@ -46,7 +46,7 @@ GenericAudio::GenericAudio(const Game_ConfigAudio& cfg) : AudioInterface(cfg) {
 
 void GenericAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume, int pitch, int fadein, int balance) {
 	if (!stream) {
-		Output::Warning("Couldn't play BGM {}: File not readable", stream.GetName());
+		Output::Warning("BGM {} 재생 실패: 파일을 읽을 수 없음", stream.GetName());
 		return;
 	}
 
@@ -231,7 +231,7 @@ bool GenericAudio::PlayOnChannel(BgmChannel& chan, Filesystem_Stream::InputStrea
 
 	std::string_view name = filestream.GetName();
 	if (!filestream) {
-		Output::Warning("BGM file not readable: {}", name);
+		Output::Warning("BGM 파일을 읽을 수 없음: {}", name);
 		return false;
 	}
 
@@ -283,7 +283,7 @@ bool GenericAudio::PlayOnChannel(BgmChannel& chan, Filesystem_Stream::InputStrea
 
 		return true;
 	} else {
-		Output::Warning("Couldn't play BGM {}. Format not supported", name);
+		Output::Warning("BGM {} 재생 실패: 지원하지 않는 형식", name);
 	}
 
 	return false;

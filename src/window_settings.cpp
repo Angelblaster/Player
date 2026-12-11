@@ -293,7 +293,7 @@ void Window_Settings::RefreshAudio() {
 	AddOption(cfg.music_volume, [this](){ Audio().BGM_SetGlobalVolume(GetCurrentOption().current_value); });
 	AddOption(cfg.sound_volume, [this](){ Audio().SE_SetGlobalVolume(GetCurrentOption().current_value); });
 	if (cfg.fluidsynth_midi.IsOptionVisible() || cfg.wildmidi_midi.IsOptionVisible() || cfg.native_midi.IsOptionVisible() || cfg.fmmidi_midi.IsOptionVisible()) {
-		AddOption(MenuItem("MIDI drivers", "Configure MIDI playback", ""), [this]() { Push(eAudioMidi); });
+		AddOption(MenuItem("MIDI 드라이버", "MIDI 재생 방식을 설정합니다", ""), [this]() { Push(eAudioMidi); });
 	}
 	AddOption(cfg.soundfont, [this](){ Push(eAudioSoundfont); });
 }
@@ -306,10 +306,10 @@ void Window_Settings::RefreshAudioMidi() {
 	if (cfg.fluidsynth_midi.IsOptionVisible()) {
 		AddOption(cfg.fluidsynth_midi, []() { Audio().SetFluidsynthEnabled(Audio().GetConfig().fluidsynth_midi.Toggle()); });
 		if (!MidiDecoder::CheckFluidsynth(GetFrame().options.back().help2)) {
-			GetFrame().options.back().text += " [Not working]";
+			GetFrame().options.back().text += " [작동 안 함]";
 			GetFrame().options.back().color = Font::ColorKnockout;
 		} else if (cfg.fluidsynth_midi.Get()) {
-			GetFrame().options.back().text += " [In use]";
+			GetFrame().options.back().text += " [사용 중]";
 			used = true;
 		}
 	}
@@ -317,10 +317,10 @@ void Window_Settings::RefreshAudioMidi() {
 	if (cfg.wildmidi_midi.IsOptionVisible()) {
 		AddOption(cfg.wildmidi_midi, []() { Audio().SetWildMidiEnabled(Audio().GetConfig().wildmidi_midi.Toggle()); });
 		if (!MidiDecoder::CheckWildMidi(GetFrame().options.back().help2)) {
-			GetFrame().options.back().text += " [Not working]";
+			GetFrame().options.back().text += " [작동 안 함]";
 			GetFrame().options.back().color = Font::ColorKnockout;
 		} else if (cfg.wildmidi_midi.Get() && !used) {
-			GetFrame().options.back().text += " [In use]";
+			GetFrame().options.back().text += " [사용 중]";
 			used = true;
 		}
 	}
@@ -329,10 +329,10 @@ void Window_Settings::RefreshAudioMidi() {
 		AddOption(cfg.native_midi, []() { Audio().SetNativeMidiEnabled(Audio().GetConfig().native_midi.Toggle()); });
 		auto midi_out = Audio().CreateAndGetMidiOut();
 		if (!midi_out || !midi_out->IsInitialized(GetFrame().options.back().help2)) {
-			GetFrame().options.back().text += " [Not working]";
+			GetFrame().options.back().text += " [작동 안 함]";
 			GetFrame().options.back().color = Font::ColorKnockout;
 		} else if (cfg.native_midi.Get() && !used) {
-			GetFrame().options.back().text += " [In use]";
+			GetFrame().options.back().text += " [사용 중]";
 			used = true;
 		}
 	}
@@ -340,12 +340,12 @@ void Window_Settings::RefreshAudioMidi() {
 	if (cfg.fmmidi_midi.IsOptionVisible()) {
 		AddOption(cfg.fmmidi_midi, []() {});
 		if (!used) {
-			GetFrame().options.back().text += " [In use]";
+			GetFrame().options.back().text += " [사용 중]";
 		}
 	}
 
-	AddOption(MenuItem("> Information <", "The first active and working option is used for MIDI", ""), [](){});
-	GetFrame().options.back().help2 = "Changes take effect when a new MIDI file is played";
+	AddOption(MenuItem("> 안내 <", "켜져 있고 작동하는 항목 중 맨 위의 것으로 MIDI를 재생합니다", ""), [](){});
+	GetFrame().options.back().help2 = "변경 사항은 새 MIDI 파일을 재생할 때 적용됩니다";
 }
 
 void Window_Settings::RefreshAudioSoundfont() {
@@ -358,7 +358,7 @@ void Window_Settings::RefreshAudioSoundfont() {
 	fs.ClearCache();
 
 	auto acfg = Audio().GetConfig();
-	AddOption(MenuItem("<Autodetect>", "Attempt to find a suitable soundfont automatically", acfg.soundfont.Get().empty() ? "[x]" : ""), [this]() {
+	AddOption(MenuItem("<자동 감지>", "알맞은 사운드폰트를 자동으로 찾습니다", acfg.soundfont.Get().empty() ? "[x]" : ""), [this]() {
 		Audio().SetFluidsynthSoundfont({});
 		Pop();
 	});
@@ -369,7 +369,7 @@ void Window_Settings::RefreshAudioSoundfont() {
 	std::string sf_lower = Utils::LowerCase(Audio().GetFluidsynthSoundfont());
 	for (const auto& item: *list) {
 		if (item.second.type == DirectoryTree::FileType::Regular && (EndsWith(item.first, ".sf2") || EndsWith(item.first, ".soundfont"))) {
-			AddOption(MenuItem(item.second.name, "Use this custom soundfont", EndsWith(sf_lower, item.first) ? "[x]" : ""), [this, fs, item]() {
+			AddOption(MenuItem(item.second.name, "이 사운드폰트를 사용합니다", EndsWith(sf_lower, item.first) ? "[x]" : ""), [this, fs, item]() {
 				Audio().SetFluidsynthSoundfont(FileFinder::MakePath(fs.GetFullPath(), item.second.name));
 				Pop();
 			});
@@ -377,13 +377,13 @@ void Window_Settings::RefreshAudioSoundfont() {
 	}
 
 	for (auto& opt: GetFrame().options) {
-		opt.help2 = "Changes take effect when a new MIDI file is played";
+		opt.help2 = "변경 사항은 새 MIDI 파일을 재생할 때 적용됩니다";
 	}
 
 #ifdef __EMSCRIPTEN__
 	AddOption(MenuItem("<Upload Soundfont>", "Provide a soundfont from your system", ""), [fs]() { Emscripten_Interface::UploadSoundfont(); });
 #elif defined(SUPPORT_FILE_BROWSER)
-	AddOption(MenuItem("<Open Soundfont directory>", "Open the soundfont directory in a file browser", ""), [fs]() { DisplayUi->OpenURL(fs.GetFullPath()); });
+	AddOption(MenuItem("<사운드폰트 폴더 열기>", "파일 탐색기에서 사운드폰트 폴더를 엽니다", ""), [fs]() { DisplayUi->OpenURL(fs.GetFullPath()); });
 #endif
 }
 
@@ -403,10 +403,10 @@ void Window_Settings::RefreshEngine() {
 	});
 	if (cfg.font1.IsOptionVisible()) {
 		if (cfg.font1.IsLocked()) {
-			GetFrame().options.back().help = "This game uses a custom font";
+			GetFrame().options.back().help = "이 게임은 자체 글꼴을 사용합니다";
 		}
 		if (Main_Data::game_system->GetFontId() == lcf::rpg::System::Font_gothic) {
-			GetFrame().options.back().text += " [In use]";
+			GetFrame().options.back().text += " [사용 중]";
 		}
 	}
 
@@ -417,10 +417,10 @@ void Window_Settings::RefreshEngine() {
 	});
 	if (cfg.font2.IsOptionVisible()) {
 		if (cfg.font2.IsLocked()) {
-			GetFrame().options.back().help = "This game uses a custom font";
+			GetFrame().options.back().help = "이 게임은 자체 글꼴을 사용합니다";
 		}
 		if (Main_Data::game_system->GetFontId() == lcf::rpg::System::Font_mincho) {
-			GetFrame().options.back().text += " [In use]";
+			GetFrame().options.back().text += " [사용 중]";
 		}
 	}
 
@@ -433,7 +433,7 @@ void Window_Settings::RefreshEngine() {
 	AddOption(cfg.log_enabled, [&cfg]() { cfg.log_enabled.Toggle(); });
 	AddOption(cfg.screenshot_scale, [this, &cfg](){ cfg.screenshot_scale.Set(GetCurrentOption().current_value); });
 
-	GetFrame().options.back().help2 = fmt::format("Screenshot size: {}x{}",
+	GetFrame().options.back().help2 = fmt::format("스크린샷 크기: {}x{}",
 		Player::screen_width * cfg.screenshot_scale.Get(), Player::screen_height * cfg.screenshot_scale.Get());
 
 	auto fmt_sample_name = [](bool is_auto_screenshot) {
@@ -445,11 +445,11 @@ void Window_Settings::RefreshEngine() {
 	};
 
 	AddOption(cfg.screenshot_timestamp, [this, &cfg]() { cfg.screenshot_timestamp.Toggle(); });
-	GetFrame().options.back().help2 = fmt::format("Sample name: {}", fmt_sample_name(false));
+	GetFrame().options.back().help2 = fmt::format("예시 이름: {}", fmt_sample_name(false));
 
 	AddOption(cfg.automatic_screenshots, [&cfg]() { cfg.automatic_screenshots.Toggle(); });
 	if (Player::player_config.automatic_screenshots.Get()) {
-		GetFrame().options.back().help2 = fmt::format("Sample name: {}", fmt_sample_name(true));
+		GetFrame().options.back().help2 = fmt::format("예시 이름: {}", fmt_sample_name(true));
 	}
 	AddOption(cfg.automatic_screenshots_interval, [this, &cfg]() { cfg.automatic_screenshots_interval.Set(GetCurrentOption().current_value); });
 }
@@ -471,7 +471,7 @@ void Window_Settings::RefreshEngineFont(bool mincho) {
 		GetFrame().options.back().help2 = ToString(sample_text.GetDescriptions()[static_cast<int>(sample_text.Get())]);
 	};
 
-	AddOption(MenuItem("<Built-in Font>", "Use the built-in pixel font", setting.Get().empty() ? "[x]" : ""), [this, &setting, mincho]() {
+	AddOption(MenuItem("<내장 글꼴>", "내장 픽셀 글꼴을 사용합니다", setting.Get().empty() ? "[x]" : ""), [this, &setting, mincho]() {
 		Font::SetDefault(nullptr, mincho);
 		setting.Set("");
 		Pop();
@@ -488,7 +488,7 @@ void Window_Settings::RefreshEngineFont(bool mincho) {
 		});
 
 		if (item.second.type == DirectoryTree::FileType::Regular && is_font) {
-			AddOption(MenuItem(item.second.name, "Use this font", EndsWith(font_lower, item.first) ? "[x]" : ""), [=, &cfg, &setting]() mutable {
+			AddOption(MenuItem(item.second.name, "이 글꼴을 사용합니다", EndsWith(font_lower, item.first) ? "[x]" : ""), [=, &cfg, &setting]() mutable {
 				if (Input::IsTriggered(Input::LEFT) || Input::IsRepeated(Input::LEFT)) {
 					if (font_size.Get() == font_size.GetMin()) {
 						font_size.Set(font_size.GetMax());
@@ -533,102 +533,102 @@ void Window_Settings::RefreshEngineFont(bool mincho) {
 #ifdef __EMSCRIPTEN__
 	AddOption(MenuItem("<Upload Font>", "Provide a font from your system", ""), [fs]() { Emscripten_Interface::UploadFont(); });
 #elif defined(SUPPORT_FILE_BROWSER)
-	AddOption(MenuItem("<Open Font directory>", "Open the font directory in a file browser", ""), [fs]() { DisplayUi->OpenURL(fs.GetFullPath()); });
+	AddOption(MenuItem("<글꼴 폴더 열기>", "파일 탐색기에서 글꼴 폴더를 엽니다", ""), [fs]() { DisplayUi->OpenURL(fs.GetFullPath()); });
 #endif
 }
 
 void Window_Settings::RefreshLicense() {
-	AddOption(MenuItem("EasyRPG Player", "The engine you are using :)", "GPLv3+"), [this](){
+	AddOption(MenuItem("EasyRPG Player", "지금 사용 중인 엔진입니다 :)", "GPLv3+"), [this](){
 		Push(eAbout);
 	});
-	AddOption(MenuItem("liblcf", "Handles RPG Maker 2000/2003 and EasyRPG projects", "MIT"), [](){});
-	AddOption(MenuItem("libpng", "For reading and writing PNG image files", "zlib"), [](){});
-	AddOption(MenuItem("zlib", "Implements deflate used in ZIP archives and PNG images", "zlib"), [](){});
-	AddOption(MenuItem("Pixman", "Pixel-manipulation library", "MIT"), [](){});
-	AddOption(MenuItem("fmtlib", "Text formatting library", "BSD"), [](){});
+	AddOption(MenuItem("liblcf", "RPG 만들기 2000/2003 및 EasyRPG 프로젝트를 처리합니다", "MIT"), [](){});
+	AddOption(MenuItem("libpng", "PNG 이미지 파일 읽기/쓰기", "zlib"), [](){});
+	AddOption(MenuItem("zlib", "ZIP 압축 파일과 PNG 이미지에 쓰이는 deflate 구현", "zlib"), [](){});
+	AddOption(MenuItem("Pixman", "픽셀 처리 라이브러리", "MIT"), [](){});
+	AddOption(MenuItem("fmtlib", "텍스트 서식 라이브러리", "BSD"), [](){});
 	// No way to detect them - Used by liblcf
-	AddOption(MenuItem("expat", "XML parser", "MIT"), [](){});
-	AddOption(MenuItem("ICU", "Unicode library", "ICU"), [](){});
+	AddOption(MenuItem("expat", "XML 파서", "MIT"), [](){});
+	AddOption(MenuItem("ICU", "유니코드 라이브러리", "ICU"), [](){});
 #if USE_SDL == 1
-	AddOption(MenuItem("SDL1", "Abstraction layer for graphic, audio, input and more", "LGPLv2.1+"), [](){});
+	AddOption(MenuItem("SDL1", "그래픽, 오디오, 입력 등을 위한 추상화 계층", "LGPLv2.1+"), [](){});
 #elif USE_SDL == 2
-	AddOption(MenuItem("SDL2", "Abstraction layer for graphic, audio, input and more", "zlib"), [](){});
+	AddOption(MenuItem("SDL2", "그래픽, 오디오, 입력 등을 위한 추상화 계층", "zlib"), [](){});
 #elif USE_SDL == 3
-	AddOption(MenuItem("SDL3", "Abstraction layer for graphic, audio, input and more", "zlib"), [](){});
+	AddOption(MenuItem("SDL3", "그래픽, 오디오, 입력 등을 위한 추상화 계층", "zlib"), [](){});
 #endif
 #ifdef HAVE_FREETYPE
-	AddOption(MenuItem("Freetype", "Font parsing and rasterization library", "Freetype"), [](){});
+	AddOption(MenuItem("Freetype", "글꼴 해석 및 래스터화 라이브러리", "Freetype"), [](){});
 #endif
 #ifdef HAVE_HARFBUZZ
-	AddOption(MenuItem("Harfbuzz", "Text shaping engine", "MIT"), [](){});
+	AddOption(MenuItem("Harfbuzz", "텍스트 셰이핑 엔진", "MIT"), [](){});
 #endif
 #ifdef SUPPORT_AUDIO
 	// Always shown because the Midi synth is compiled in
-	AddOption(MenuItem("FmMidi", "MIDI file parser and Yamaha YM2608 FM synthesizer", "BSD"), [](){});
+	AddOption(MenuItem("FmMidi", "MIDI 파일 파서 및 야마하 YM2608 FM 신시사이저", "BSD"), [](){});
 #ifdef HAVE_LIBMPG123
-	AddOption(MenuItem("mpg123", "Decodes MPEG Audio Layer 1, 2 and 3", "LGPLv2.1+"), [](){});
+	AddOption(MenuItem("mpg123", "MPEG 오디오 레이어 1, 2, 3 디코더", "LGPLv2.1+"), [](){});
 #endif
 #ifdef HAVE_LIBSNDFILE
-	AddOption(MenuItem("libsndfile", "Decodes sampled audio data (WAV)", "LGPLv2.1+"), [](){});
+	AddOption(MenuItem("libsndfile", "샘플링 오디오 데이터(WAV) 디코더", "LGPLv2.1+"), [](){});
 #endif
 #ifdef HAVE_OGGVORBIS
-	AddOption(MenuItem("ogg", "Ogg container format library", "BSD"), [](){});
-	AddOption(MenuItem("vorbis", "Decodes the free Ogg Vorbis audio codec", "BSD"), [](){});
+	AddOption(MenuItem("ogg", "Ogg 컨테이너 형식 라이브러리", "BSD"), [](){});
+	AddOption(MenuItem("vorbis", "자유 오디오 코덱 Ogg Vorbis 디코더", "BSD"), [](){});
 #endif
 #ifdef HAVE_TREMOR
-	AddOption(MenuItem("tremor", "Decodes the free Ogg Vorbis audio format", "BSD"), [](){});
+	AddOption(MenuItem("tremor", "자유 오디오 형식 Ogg Vorbis 디코더", "BSD"), [](){});
 #endif
 #ifdef HAVE_OPUS
-	AddOption(MenuItem("opus", "Decodes the free OPUS audio codec", "BSD"), [](){});
+	AddOption(MenuItem("opus", "자유 오디오 코덱 OPUS 디코더", "BSD"), [](){});
 #endif
 #ifdef HAVE_LIBWILDMIDI
-	AddOption(MenuItem("WildMidi", "MIDI synthesizer", "LGPLv3+"), [](){});
+	AddOption(MenuItem("WildMidi", "MIDI 신시사이저", "LGPLv3+"), [](){});
 #endif
 #ifdef HAVE_FLUIDSYNTH
-	AddOption(MenuItem("FluidSynth", "MIDI synthesizer supporting SoundFont 2", "LGPLv2.1+"), [](){});
+	AddOption(MenuItem("FluidSynth", "SoundFont 2를 지원하는 MIDI 신시사이저", "LGPLv2.1+"), [](){});
 #endif
 #ifdef HAVE_FLUIDLITE
-	AddOption(MenuItem("FluidLite", "MIDI synthesizer supporting SoundFont 2 (lite version)", "LGPLv2.1+"), [](){});
+	AddOption(MenuItem("FluidLite", "SoundFont 2를 지원하는 MIDI 신시사이저 (경량판)", "LGPLv2.1+"), [](){});
 #endif
 #ifdef HAVE_XMP
-	AddOption(MenuItem("xmp-lite", "Module (MOD, S3M, XM and IT) synthesizer", "MIT"), [](){});
+	AddOption(MenuItem("xmp-lite", "모듈(MOD, S3M, XM, IT) 신시사이저", "MIT"), [](){});
 #endif
 #ifdef HAVE_LIBSPEEXDSP
-	AddOption(MenuItem("speexdsp", "Audio resampler", "BSD"), [](){});
+	AddOption(MenuItem("speexdsp", "오디오 리샘플러", "BSD"), [](){});
 #endif
 #ifdef HAVE_LIBSAMPLERATE
-	AddOption(MenuItem("samplerate", "Audio resampler", "BSD"), [](){});
+	AddOption(MenuItem("samplerate", "오디오 리샘플러", "BSD"), [](){});
 #endif
 #ifdef WANT_DRWAV
-	AddOption(MenuItem("dr_wav", "Decodes sampled audio data (WAV)", "MIT-0"), [](){});
+	AddOption(MenuItem("dr_wav", "샘플링 오디오 데이터(WAV) 디코더", "MIT-0"), [](){});
 #endif
 #ifdef HAVE_ALSA
-	AddOption(MenuItem("ALSA", "Linux sound support (used for MIDI playback)", "LGPL2.1+"), [](){});
+	AddOption(MenuItem("ALSA", "리눅스 사운드 지원 (MIDI 재생에 사용)", "LGPL2.1+"), [](){});
 #endif
 #endif
 #ifdef HAVE_LHASA
-	AddOption(MenuItem("lhasa", "For parsing LHA (.lzh) archives", "ISC"), [](){});
+	AddOption(MenuItem("lhasa", "LHA(.lzh) 압축 파일 해석", "ISC"), [](){});
 #endif
 #ifdef HAVE_NLOHMANN_JSON
-	AddOption(MenuItem("nlohmann_json", "Processing of JSON files", "MIT"), [](){});
+	AddOption(MenuItem("nlohmann_json", "JSON 파일 처리", "MIT"), [](){});
 #endif
 #ifdef WANT_FONT_BAEKMUK
-	AddOption(MenuItem("Baekmuk", "Korean font family", "Baekmuk"), [](){});
+	AddOption(MenuItem("Baekmuk", "한국어 글꼴 모음", "Baekmuk"), [](){});
 #endif
-	AddOption(MenuItem("Shinonome", "Japanese font family", "Public Domain"), [](){});
-	AddOption(MenuItem("ttyp0", "ttyp0 font family", "ttyp0"), [](){});
+	AddOption(MenuItem("Shinonome", "일본어 글꼴 모음", "Public Domain"), [](){});
+	AddOption(MenuItem("ttyp0", "ttyp0 글꼴 모음", "ttyp0"), [](){});
 #ifdef WANT_FONT_WQY
-	AddOption(MenuItem("WenQuanYi", "WenQuanYi font family (CJK)", "GPLv2+ with FE"), [](){});
+	AddOption(MenuItem("WenQuanYi", "WenQuanYi 글꼴 모음 (CJK)", "GPLv2+ with FE"), [](){});
 #endif
 #ifdef __EMSCRIPTEN__
-	AddOption(MenuItem("Teenyicons", "Tiny minimal 1px icons", "MIT"), [](){});
+	AddOption(MenuItem("Teenyicons", "작고 단순한 1px 아이콘", "MIT"), [](){});
 #endif
 }
 
 void Window_Settings::RefreshInput() {
 	Game_ConfigInput& cfg = Input::GetInputSource()->GetConfig();
 
-	AddOption(MenuItem("Key/Button mapping", "Change the keybindings", ""),
+	AddOption(MenuItem("키/버튼 설정", "키 설정을 변경합니다", ""),
 		[this]() { Push(eInputButtonCategory); });
 	AddOption(cfg.gamepad_swap_ab_and_xy, [&cfg](){ cfg.gamepad_swap_ab_and_xy.Toggle(); Input::ResetTriggerKeys(); });
 	AddOption(cfg.gamepad_swap_analog, [&cfg](){ cfg.gamepad_swap_analog.Toggle(); Input::ResetTriggerKeys(); });
@@ -638,11 +638,11 @@ void Window_Settings::RefreshInput() {
 }
 
 void Window_Settings::RefreshButtonCategory() {
-	AddOption(MenuItem("Game", "Buttons used by games", ""),
+	AddOption(MenuItem("게임", "게임에서 사용하는 버튼", ""),
 		[this]() { Push(eInputListButtonsGame, 0); });
-	AddOption(MenuItem("Engine", "Buttons to access engine features", ""),
+	AddOption(MenuItem("엔진", "엔진 기능에 쓰는 버튼", ""),
 		[this]() { Push(eInputListButtonsEngine, 1); });
-	AddOption(MenuItem("Developer", "Buttons useful for developers", ""),
+	AddOption(MenuItem("개발자", "개발자에게 유용한 버튼", ""),
 		[this]() { Push(eInputListButtonsDeveloper, 2); });
 }
 
@@ -672,22 +672,7 @@ void Window_Settings::RefreshButtonList() {
 	for (auto b: buttons) {
 		auto button = static_cast<Input::InputButton>(b);
 
-		std::string name = Input::kInputButtonNames.tag(button);
-
-		// Improve readability of the names
-		bool first_letter = true;
-		for (size_t i = 0; i < name.size(); ++i) {
-			auto& ch = name[i];
-			if (ch >= 'A' && ch <= 'Z') {
-				if (!first_letter) {
-					ch += 32;
-				}
-				first_letter = false;
-			} else if (ch == '_') {
-				ch = ' ';
-				first_letter = true;
-			}
-		}
+		std::string name = Input::kInputButtonDisplayNames.tag(button);
 
 		std::string help = Input::kInputButtonHelp.tag(button);
 		std::string value;

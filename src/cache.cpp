@@ -262,9 +262,9 @@ namespace {
 
 				if (!is) {
 					if (s.warn_missing) {
-						Output::Warning("Image not found: {}/{}", s.directory, filename);
+						Output::Warning("이미지를 찾을 수 없음: {}/{}", s.directory, filename);
 					} else {
-						Output::Debug("Image not found: {}/{}", s.directory, filename);
+						Output::Debug("이미지를 찾을 수 없음: {}/{}", s.directory, filename);
 						bmp = CreateEmpty<T>();
 					}
 				} else {
@@ -275,7 +275,7 @@ namespace {
 
 					bmp = Bitmap::Create(std::move(is), transparent, flags);
 					if (!bmp) {
-						Output::Warning("Invalid image: {}/{}", s.directory, filename);
+						Output::Warning("잘못된 이미지: {}/{}", s.directory, filename);
 					} else {
 						if (bmp->GetOriginalBpp() > 8) {
 							// FIXME: This HasActiveTranslation check will also load 32 bit images in the game directory when

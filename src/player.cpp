@@ -1032,10 +1032,10 @@ void Player::GuessNonStandardExtensions() {
 		rpg2kRemap = FileExtGuesser::GetRPG2kProjectWithRenames(FileFinder::Game());
 		if (rpg2kRemap.Empty()) {
 			// Unlikely to happen because of the game browser only launches valid games
-			Output::Error("{}\n\n{}\n\n{}\n\n{}","No valid game was found.",
-				"EasyRPG must be run from a game folder containing\nRPG_RT.ldb and RPG_RT.lmt.",
-				"This engine only supports RPG Maker 2000 and 2003\ngames.",
-				"RPG Maker XP, VX, VX Ace and MV are NOT supported.");
+			Output::Error("{}\n\n{}\n\n{}\n\n{}","올바른 게임을 찾지 못했습니다.",
+				"EasyRPG는 RPG_RT.ldb와 RPG_RT.lmt가 들어 있는\n게임 폴더에서 실행해야 합니다.",
+				"이 엔진은 RPG 만들기 2000과 2003 게임만\n지원합니다.",
+				"RPG 만들기 XP, VX, VX Ace, MV는\n지원하지 않습니다.");
 		}
 	}
 
@@ -1063,7 +1063,7 @@ void Player::LoadDatabase() {
 		std::string edb = FileFinder::Game().FindFile(DATABASE_NAME_EASYRPG);
 		auto edb_stream = FileFinder::Game().OpenInputStream(edb, std::ios_base::in);
 		if (!edb_stream) {
-			Output::Error("Error loading {}", DATABASE_NAME_EASYRPG);
+			Output::Error("{} 불러오기 오류", DATABASE_NAME_EASYRPG);
 			return;
 		}
 
@@ -1078,7 +1078,7 @@ void Player::LoadDatabase() {
 		std::string emt = FileFinder::Game().FindFile(TREEMAP_NAME_EASYRPG);
 		auto emt_stream = FileFinder::Game().OpenInputStream(emt, std::ios_base::in);
 		if (!emt_stream) {
-			Output::Error("Error loading {}", TREEMAP_NAME_EASYRPG);
+			Output::Error("{} 불러오기 오류", TREEMAP_NAME_EASYRPG);
 			return;
 		}
 
@@ -1097,7 +1097,7 @@ void Player::LoadDatabase() {
 
 		auto ldb_stream = FileFinder::Game().OpenInputStream(ldb);
 		if (!ldb_stream) {
-			Output::Error("Error loading {}", ldb_name);
+			Output::Error("{} 불러오기 오류", ldb_name);
 			return;
 		}
 
@@ -1111,7 +1111,7 @@ void Player::LoadDatabase() {
 
 		auto lmt_stream = FileFinder::Game().OpenInputStream(lmt);
 		if (!lmt_stream) {
-			Output::Error("Error loading {}", lmt_name);
+			Output::Error("{} 불러오기 오류", lmt_name);
 			return;
 		}
 
@@ -1199,7 +1199,7 @@ void Player::LoadSavegame(const std::string& save_name, int save_id) {
 
 	auto save_stream = FileFinder::Save().OpenInputStream(save_name);
 	if (!save_stream) {
-		Output::Error("Error loading {}", save_name);
+		Output::Error("{} 불러오기 오류", save_name);
 		return;
 	}
 
@@ -1229,7 +1229,7 @@ void Player::LoadSavegame(const std::string& save_name, int save_id) {
 	Output::Debug("Savegame version {} ({})", ver, verstr.str());
 
 	if (ver > PLAYER_SAVEGAME_VERSION) {
-		Output::Warning("This savegame was created with {} which is newer than the current version of EasyRPG Player ({})",
+		Output::Warning("이 세이브는 {}(으)로 만든 것으로, 현재 EasyRPG Player 버전({})보다 최신입니다",
 			verstr.str(), Version::STRING);
 	}
 

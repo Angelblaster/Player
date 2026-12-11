@@ -61,9 +61,9 @@ void Scene_Language::CreateTitleGraphic() {
 void Scene_Language::CreateTranslationWindow() {
 	// Build a list of 'Default' and all known languages.
 	std::vector<std::string> lang_names;
-	lang_names.push_back("Default Language");
+	lang_names.push_back("기본 언어");
 	lang_dirs.push_back("");
-	lang_helps.push_back("Play the game in its original language.");
+	lang_helps.push_back("원래 언어로 게임을 플레이합니다.");
 
 	// Push menu entries with the display name, but also save the directory location and help text.
 	for (const Language& lg : Player::translation.GetLanguages()) {

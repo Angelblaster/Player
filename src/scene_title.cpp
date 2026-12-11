@@ -228,7 +228,7 @@ void Scene_Title::CreateCommandWindow() {
 	// Set "Settings" based on the configuration
 	if (Player::player_config.settings_in_title.Get()) {
 		// FIXME: Translation? Not shown by default though
-		options.push_back("Settings");
+		options.push_back("설정");
 		indices.settings = indices.exit;
 		indices.exit++;
 	}
@@ -284,7 +284,7 @@ bool Scene_Title::CheckValidPlayerLocation() {
 
 void Scene_Title::CommandNewGame() {
 	if (!CheckValidPlayerLocation()) {
-		Output::Warning("The game has no start location set.");
+		Output::Warning("게임에 시작 위치가 설정되어 있지 않습니다.");
 	} else {
 		Output::Debug("Starting new game");
 		Main_Data::game_system->SePlay(Main_Data::game_system->GetSystemSE(Main_Data::game_system->SFX_Decision));

@@ -85,57 +85,57 @@ namespace ConfigEnum {
 struct Game_ConfigPlayer {
 	StringConfigParam autobattle_algo{ "", "", "", "", "" };
 	StringConfigParam enemyai_algo{ "", "", "", "", "" };
-	BoolConfigParam settings_autosave{ "Save settings on exit", "Automatically save the settings on exit", "Player", "SettingsAutosave", false };
-	BoolConfigParam settings_in_title{ "Show settings on title screen", "Display settings menu item on the title screen", "Player", "SettingsInTitle", false };
-	BoolConfigParam settings_in_menu{ "Show settings in menu", "Display settings menu item on the menu screen", "Player", "SettingsInMenu", false };
+	BoolConfigParam settings_autosave{ "종료 시 설정 저장", "종료할 때 설정을 자동으로 저장합니다", "Player", "SettingsAutosave", false };
+	BoolConfigParam settings_in_title{ "타이틀에 설정 표시", "타이틀 화면에 설정 메뉴 항목을 표시합니다", "Player", "SettingsInTitle", false };
+	BoolConfigParam settings_in_menu{ "메뉴에 설정 표시", "메뉴 화면에 설정 메뉴 항목을 표시합니다", "Player", "SettingsInMenu", false };
 	EnumConfigParam<ConfigEnum::StartupLogos, 3> show_startup_logos{
-		"Startup Logos", "Logos that are displayed on startup", "Player", "StartupLogos", ConfigEnum::StartupLogos::Custom,
-		Utils::MakeSvArray("None", "Custom", "All"),
+		"시작 로고", "시작할 때 표시할 로고", "Player", "StartupLogos", ConfigEnum::StartupLogos::Custom,
+		Utils::MakeSvArray("없음", "게임 로고만", "모두"),
 		Utils::MakeSvArray("none", "custom", "all"),
-		Utils::MakeSvArray("Do not show any additional logos", "Show custom logos bundled with the game", "Show all logos, including the original from RPG Maker")};
-	PathConfigParam font1 { "Font 1", "The game chooses whether it wants font 1 or 2", "Player", "Font1", "" };
-	RangeConfigParam<int> font1_size { "Font 1 Size", "", "Player", "Font1Size", 12, 6, 16};
-	PathConfigParam font2 { "Font 2", "The game chooses whether it wants font 1 or 2", "Player", "Font2", "" };
-	RangeConfigParam<int> font2_size { "Font 2 Size", "", "Player", "Font2Size", 12, 6, 16};
+		Utils::MakeSvArray("추가 로고를 표시하지 않습니다", "게임에 포함된 전용 로고만 표시합니다", "RPG 만들기 원본 로고를 포함해 모든 로고를 표시합니다")};
+	PathConfigParam font1 { "글꼴 1", "글꼴 1과 2 중 어느 것을 쓸지는 게임이 정합니다", "Player", "Font1", "" };
+	RangeConfigParam<int> font1_size { "글꼴 1 크기", "", "Player", "Font1Size", 12, 6, 16};
+	PathConfigParam font2 { "글꼴 2", "글꼴 1과 2 중 어느 것을 쓸지는 게임이 정합니다", "Player", "Font2", "" };
+	RangeConfigParam<int> font2_size { "글꼴 2 크기", "", "Player", "Font2Size", 12, 6, 16};
 	EnumConfigParam<ConfigEnum::StartupLangSelect, 3> lang_select_on_start {
-		"Startup Language Menu", "Show language menu before booting up a game", "Player", "StartupLangSelect", ConfigEnum::StartupLangSelect::FirstStartup,
-		Utils::MakeSvArray("Never", "First Start", "Always"),
+		"시작 시 언어 메뉴", "게임을 시작하기 전에 언어 메뉴를 표시합니다", "Player", "StartupLangSelect", ConfigEnum::StartupLangSelect::FirstStartup,
+		Utils::MakeSvArray("안 함", "첫 실행 시", "항상"),
 		Utils::MakeSvArray("never", "FirstStartup", "always"),
-		Utils::MakeSvArray("Never show language menu on start", "Show on first start (when no save files are found)", "Always show language menu prior to the title screen") };
-	BoolConfigParam lang_select_in_title{ "Show language menu on title screen", "Display language menu item on the title screen", "Player", "LanguageInTitle", true };
-	BoolConfigParam log_enabled{ "Logging", "Write diagnostic messages into a logfile", "Player", "Logging", true };
-	RangeConfigParam<int> screenshot_scale { "Screenshot scaling factor", "Scale screenshots by the given factor", "Player", "ScreenshotScale", 1, 1, 24};
-	BoolConfigParam screenshot_timestamp{ "Screenshot timestamp", "Add the current date and time to the file name", "Player", "ScreenshotTimestamp", true };
-	BoolConfigParam automatic_screenshots{ "Automatic screenshots", "Periodically take screenshots", "Player", "AutomaticScreenshots", false };
-	RangeConfigParam<int> automatic_screenshots_interval{ "Screenshot interval", "The interval between automatic screenshots (seconds)", "Player", "AutomaticScreenshotsInterval", 30, 1, 999999 };
-	BoolConfigParam prefer_easyrpg_map_files{ "Prefer EasyRPG map files", "Attempt to load EasyRPG map files (.emu) first and fall back to RPG Maker map files (.lmu)", "Player", "PreferEasyRpgMapFiles", true };
+		Utils::MakeSvArray("시작할 때 언어 메뉴를 표시하지 않습니다", "첫 실행 시(세이브 파일이 없을 때) 표시합니다", "타이틀 화면 전에 항상 언어 메뉴를 표시합니다") };
+	BoolConfigParam lang_select_in_title{ "타이틀에 언어 메뉴 표시", "타이틀 화면에 언어 메뉴 항목을 표시합니다", "Player", "LanguageInTitle", true };
+	BoolConfigParam log_enabled{ "로그 기록", "진단 메시지를 로그 파일에 기록합니다", "Player", "Logging", true };
+	RangeConfigParam<int> screenshot_scale { "스크린샷 확대 배율", "스크린샷을 지정한 배율로 확대합니다", "Player", "ScreenshotScale", 1, 1, 24};
+	BoolConfigParam screenshot_timestamp{ "스크린샷 타임스탬프", "파일 이름에 현재 날짜와 시간을 붙입니다", "Player", "ScreenshotTimestamp", true };
+	BoolConfigParam automatic_screenshots{ "자동 스크린샷", "주기적으로 스크린샷을 찍습니다", "Player", "AutomaticScreenshots", false };
+	RangeConfigParam<int> automatic_screenshots_interval{ "스크린샷 간격", "자동 스크린샷을 찍는 간격 (초)", "Player", "AutomaticScreenshotsInterval", 30, 1, 999999 };
+	BoolConfigParam prefer_easyrpg_map_files{ "EasyRPG 맵 파일 우선", "EasyRPG 맵 파일(.emu)을 먼저 불러오고, 없으면 RPG 만들기 맵 파일(.lmu)을 사용합니다", "Player", "PreferEasyRpgMapFiles", true };
 
 	void Hide();
 };
 
 struct Game_ConfigVideo {
-	LockedConfigParam<std::string> renderer{ "Renderer", "The rendering engine", "auto" };
-	BoolConfigParam vsync{ "V-Sync", "Toggle V-Sync mode (Recommended: ON)", "Video", "Vsync", true };
-	BoolConfigParam fullscreen{ "Fullscreen", "Toggle between fullscreen and window mode", "Video", "Fullscreen", true };
+	LockedConfigParam<std::string> renderer{ "렌더러", "렌더링 엔진", "auto" };
+	BoolConfigParam vsync{ "수직 동기화", "수직 동기화(V-Sync)를 켜거나 끕니다 (권장: 켬)", "Video", "Vsync", true };
+	BoolConfigParam fullscreen{ "전체 화면", "전체 화면과 창 모드를 전환합니다", "Video", "Fullscreen", true };
 	EnumConfigParam<ConfigEnum::ShowFps, 3> fps{
-		"FPS counter", "How to display the FPS counter", "Video", "Fps", ConfigEnum::ShowFps::OFF,
-		Utils::MakeSvArray("[OFF]", "[ON]", "Overlay"),
+		"FPS 표시", "FPS 카운터 표시 방식", "Video", "Fps", ConfigEnum::ShowFps::OFF,
+		Utils::MakeSvArray("[끔]", "[켬]", "오버레이"),
 		Utils::MakeSvArray("off", "on", "overlay"),
-		Utils::MakeSvArray("Do not show the FPS counter", "Show the FPS counter", "Always show the FPS counter inside the window")};
-	RangeConfigParam<int> fps_limit{ "Frame Limiter", "Toggle the frames per second limit (Recommended: 60)", "Video", "FpsLimit", DEFAULT_FPS, 0, 99999 };
-	ConfigParam<int> window_zoom{ "Window Zoom", "Toggle the window zoom level", "Video", "WindowZoom", 2 };
-	EnumConfigParam<ConfigEnum::ScalingMode, 3> scaling_mode{ "Scaling method", "How the output is scaled", "Video", "ScalingMode", ConfigEnum::ScalingMode::Nearest,
-		Utils::MakeSvArray("Nearest", "Integer", "Bilinear"),
+		Utils::MakeSvArray("FPS 카운터를 표시하지 않습니다", "FPS 카운터를 표시합니다", "FPS 카운터를 항상 화면 안에 표시합니다")};
+	RangeConfigParam<int> fps_limit{ "프레임 제한", "초당 프레임 수 제한을 설정합니다 (권장: 60)", "Video", "FpsLimit", DEFAULT_FPS, 0, 99999 };
+	ConfigParam<int> window_zoom{ "창 확대", "창 확대 배율을 전환합니다", "Video", "WindowZoom", 2 };
+	EnumConfigParam<ConfigEnum::ScalingMode, 3> scaling_mode{ "스케일링 방식", "화면 출력을 확대하는 방식", "Video", "ScalingMode", ConfigEnum::ScalingMode::Nearest,
+		Utils::MakeSvArray("최근접", "정수 배율", "쌍선형"),
 		Utils::MakeSvArray("nearest", "integer", "bilinear"),
-		Utils::MakeSvArray("Scale to screen size (Causes scaling artifacts)", "Scale to multiple of the game resolution", "Like Nearest, but output is blurred to avoid artifacts")};
-	BoolConfigParam stretch{ "Stretch", "Stretch to the width of the window/screen", "Video", "Stretch", false };
-	BoolConfigParam pause_when_focus_lost{ "Pause when focus lost", "Pause the program when it is in the background", "Video", "PauseWhenFocusLost", true };
-	BoolConfigParam touch_ui{ "Touch Ui", "Display the touch ui", "Video", "TouchUi", true };
-	EnumConfigParam<ConfigEnum::GameResolution, 3> game_resolution{ "Resolution", "Game resolution. Changes require a restart.", "Video", "GameResolution", ConfigEnum::GameResolution::Original,
-		Utils::MakeSvArray("Original (Recommended)", "Widescreen (Experimental)", "Ultrawide (Experimental)"),
+		Utils::MakeSvArray("화면 크기에 맞춰 확대합니다 (픽셀이 고르지 않을 수 있음)", "게임 해상도의 정수 배로 확대합니다", "최근접과 같지만 화면을 부드럽게 처리해 픽셀 깨짐을 줄입니다")};
+	BoolConfigParam stretch{ "화면 늘리기", "창/화면 너비에 맞춰 늘립니다", "Video", "Stretch", false };
+	BoolConfigParam pause_when_focus_lost{ "포커스 잃으면 일시 정지", "프로그램이 백그라운드에 있을 때 일시 정지합니다", "Video", "PauseWhenFocusLost", true };
+	BoolConfigParam touch_ui{ "터치 UI", "터치 UI를 표시합니다", "Video", "TouchUi", true };
+	EnumConfigParam<ConfigEnum::GameResolution, 3> game_resolution{ "해상도", "게임 해상도입니다. 변경 후 재시작해야 적용됩니다.", "Video", "GameResolution", ConfigEnum::GameResolution::Original,
+		Utils::MakeSvArray("기본 (권장)", "와이드스크린 (실험적)", "울트라와이드 (실험적)"),
 		Utils::MakeSvArray("original", "widescreen", "ultrawide"),
-		Utils::MakeSvArray("The default resolution (320x240, 4:3)", "Can cause glitches (416x240, 16:9)", "Can cause glitches (560x240, 21:9)")};
-	RangeConfigParam<int> screen_scale{ "Scaling", "Adjust screen scaling (Overscan/Underscan)", "Video", "ScreenScale", 100, 50, 150 };
+		Utils::MakeSvArray("기본 해상도 (320x240, 4:3)", "화면 오류가 생길 수 있습니다 (416x240, 16:9)", "화면 오류가 생길 수 있습니다 (560x240, 21:9)")};
+	RangeConfigParam<int> screen_scale{ "화면 크기 조정", "화면 크기를 조정합니다 (오버스캔/언더스캔)", "Video", "ScreenScale", 100, 50, 150 };
 
 	// These are never shown and are used to restore the window to the previous position
 	ConfigParam<int> window_x{ "", "", "Video", "WindowX", -1 };
@@ -147,23 +147,23 @@ struct Game_ConfigVideo {
 };
 
 struct Game_ConfigAudio {
-	RangeConfigParam<int> music_volume{ "BGM Volume", "Volume of the background music", "Audio", "MusicVolume", 100, 0, 100 };
-	RangeConfigParam<int> sound_volume{ "SFX Volume", "Volume of the sound effects", "Audio", "SoundVolume", 100, 0, 100 };
-	BoolConfigParam fluidsynth_midi { EP_FLUID_NAME " (SF2)", "Play MIDI using SF2 soundfonts", "Audio", "Fluidsynth", true };
-	BoolConfigParam wildmidi_midi { "WildMidi (GUS)", "Play MIDI using GUS patches", "Audio", "WildMidi", true };
-	BoolConfigParam native_midi { "Native MIDI", "Play MIDI through the operating system ", "Audio", "NativeMidi", true };
-	LockedConfigParam<std::string> fmmidi_midi { "FmMidi", "Play MIDI using the built-in MIDI synthesizer", "[Always ON]" };
-	PathConfigParam soundfont { "Soundfont", "Soundfont to use for " EP_FLUID_NAME, "Audio", "Soundfont", "" };
+	RangeConfigParam<int> music_volume{ "BGM 음량", "배경 음악의 음량", "Audio", "MusicVolume", 100, 0, 100 };
+	RangeConfigParam<int> sound_volume{ "효과음 음량", "효과음의 음량", "Audio", "SoundVolume", 100, 0, 100 };
+	BoolConfigParam fluidsynth_midi { EP_FLUID_NAME " (SF2)", "SF2 사운드폰트로 MIDI를 재생합니다", "Audio", "Fluidsynth", true };
+	BoolConfigParam wildmidi_midi { "WildMidi (GUS)", "GUS 패치로 MIDI를 재생합니다", "Audio", "WildMidi", true };
+	BoolConfigParam native_midi { "네이티브 MIDI", "운영체제를 통해 MIDI를 재생합니다", "Audio", "NativeMidi", true };
+	LockedConfigParam<std::string> fmmidi_midi { "FmMidi", "내장 MIDI 신시사이저로 MIDI를 재생합니다", "[항상 켬]" };
+	PathConfigParam soundfont { "사운드폰트", EP_FLUID_NAME "에서 사용할 사운드폰트", "Audio", "Soundfont", "" };
 
 	void Hide();
 };
 
 struct Game_ConfigInput {
-	RangeConfigParam<int> speed_modifier_a{ "Fast Forward A: Speed", "Set fast forward A speed", "Input", "SpeedModifierA", 3, 2, 100 };
-	RangeConfigParam<int> speed_modifier_b{ "Fast Forward B: Speed", "Set fast forward B speed", "Input", "SpeedModifierB", 10, 2, 100 };
-	BoolConfigParam gamepad_swap_analog{ "Gamepad: Swap Analog Sticks", "Swap left and right stick", "Input", "GamepadSwapAnalog", false };
-	BoolConfigParam gamepad_swap_dpad_with_buttons{ "Gamepad: Swap D-Pad with buttons", "Swap D-Pad with ABXY-Buttons", "Input", "GamepadSwapDpad", false };
-	BoolConfigParam gamepad_swap_ab_and_xy{ "Gamepad: Swap AB and XY", "Swap A and B with X and Y", "Input", "GamepadSwapAbxy", false };
+	RangeConfigParam<int> speed_modifier_a{ "빨리 감기 A: 속도", "빨리 감기 A의 속도를 설정합니다", "Input", "SpeedModifierA", 3, 2, 100 };
+	RangeConfigParam<int> speed_modifier_b{ "빨리 감기 B: 속도", "빨리 감기 B의 속도를 설정합니다", "Input", "SpeedModifierB", 10, 2, 100 };
+	BoolConfigParam gamepad_swap_analog{ "패드: 아날로그 스틱 교체", "왼쪽 스틱과 오른쪽 스틱을 서로 바꿉니다", "Input", "GamepadSwapAnalog", false };
+	BoolConfigParam gamepad_swap_dpad_with_buttons{ "패드: 방향키/버튼 교체", "방향키와 ABXY 버튼을 서로 바꿉니다", "Input", "GamepadSwapDpad", false };
+	BoolConfigParam gamepad_swap_ab_and_xy{ "패드: AB/XY 교체", "A, B 버튼을 X, Y 버튼과 서로 바꿉니다", "Input", "GamepadSwapAbxy", false };
 	Input::ButtonMappingArray buttons;
 
 	void Hide();

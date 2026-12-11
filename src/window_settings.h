@@ -122,7 +122,7 @@ public:
 	void DrawOption(int index);
 
 	Window_Help* help_window2 = nullptr;
-	RangeConfigParam<int> font_size { "<Font Size>", "Font size to use. Not supported for the built-in font.", "", "", 12, 6, 16};
+	RangeConfigParam<int> font_size { "<글꼴 크기>", "사용할 글꼴 크기입니다. 내장 글꼴에는 적용되지 않습니다.", "", "", 12, 6, 16};
 private:
 
 	template <typename Param, typename Action>
@@ -179,8 +179,8 @@ private:
 	};
 
 	EnumConfigParam<SampleText, 9> sample_text{
-		"<Sample Text>", "Text to show in the preview", "", "", SampleText::English,
-		Utils::MakeSvArray("English", "French", "German", "Spanish", "Chinese", "Japanese (Hiragana)", "Japanese (Kanji)", "Korean", "Various Diacritics"),
+		"<예시 문장>", "미리 보기에 표시할 문장", "", "", SampleText::Korean,
+		Utils::MakeSvArray("영어", "프랑스어", "독일어", "스페인어", "중국어", "일본어 (히라가나)", "일본어 (한자)", "한국어", "각종 발음 구별 기호"),
 		Utils::MakeSvArray("", "", "", "", "", "", "", "", ""),
 		Utils::MakeSvArray(
 			"The quick brown fox jumps over the lazy dog 1234567890.?!",

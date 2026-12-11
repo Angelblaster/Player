@@ -70,12 +70,12 @@ void Scene_End::CreateCommandWindow() {
 
 	std::string term_yes = ToString(lcf::Data::terms.yes);
 	if (term_yes.empty()) {
-		term_yes = "Yes";
+		term_yes = "예";
 	}
 
 	std::string term_no = ToString(lcf::Data::terms.no);
 	if (term_no.empty()) {
-		term_no = "No";
+		term_no = "아니요";
 	}
 
 	options.push_back(term_yes);
@@ -90,7 +90,7 @@ void Scene_End::CreateCommandWindow() {
 void Scene_End::CreateHelpWindow() {
 	std::string term_exit_message = ToString(lcf::Data::terms.exit_game_message);
 	if (term_exit_message.empty()) {
-		term_exit_message = "Do you really want to quit?";
+		term_exit_message = "정말 종료하시겠습니까?";
 	}
 
 	int text_size = Text::GetSize(*Font::Default(), term_exit_message).width;
