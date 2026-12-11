@@ -158,9 +158,10 @@ private:
 	 * @param real_dir real dir (full path from root)
 	 * @param name Name of the file to search
 	 * @param exts List of file extensions to probe
+	 * @param check_dir Check first if the directory exists
 	 * @return Path to file or empty string when not found
 	 */
-	std::string ProbeUnlistedFile(std::string_view dir_key, std::string_view real_dir, std::string_view name, const Span<const std::string_view> exts) const;
+	std::string ProbeUnlistedFile(std::string_view dir_key, std::string_view real_dir, std::string_view name, const Span<const std::string_view> exts, bool check_dir) const;
 
 	/** lowered file (full path from root) -> real file, empty when missing */
 	using probe_cache_pair = std::pair<std::string, std::string>;

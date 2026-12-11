@@ -239,6 +239,16 @@ std::string DirectoryTree::FindFile(const DirectoryTree::Args& args) const {
 
 	auto* entries = ListDirectory(dir);
 	if (!entries) {
+#ifdef EP_FS_PROBE_UNLISTED
+		// The directory could not be enumerated. Try a direct access when it exists.
+		if (!args.process_wildcards && !name.empty()) {
+			auto probed_path = ProbeUnlistedFile(make_key(dir), dir, name, args.exts, true);
+			if (!probed_path.empty()) {
+				DebugLog("FindFile Found (probe, unlisted dir): {} | {} | {}", dir, name, probed_path);
+				return probed_path;
+			}
+		}
+#endif
 		if (args.file_not_found_warning) {
 			Output::Debug("Cannot find: {}/{}", dir, name);
 		}
@@ -271,8 +281,10 @@ std::string DirectoryTree::FindFile(const DirectoryTree::Args& args) const {
 	}
 
 #ifdef EP_FS_PROBE_UNLISTED
-	if (!args.process_wildcards && !name.empty() && !Utils::StringIsAscii(name)) {
-		auto probed_path = ProbeUnlistedFile(dir_key, dir_it->second, name, args.exts);
+	// Not limited to non-ASCII names: The enumeration can end early when the
+	// directory contains such entries, then other files are missing as well
+	if (!args.process_wildcards && !name.empty()) {
+		auto probed_path = ProbeUnlistedFile(dir_key, dir_it->second, name, args.exts, false);
 		if (!probed_path.empty()) {
 			DebugLog("FindFile Found (probe): {} | {} | {}", dir, name, probed_path);
 			return probed_path;
@@ -288,9 +300,30 @@ std::string DirectoryTree::FindFile(const DirectoryTree::Args& args) const {
 	return "";
 }
 
-std::string DirectoryTree::ProbeUnlistedFile(std::string_view dir_key, std::string_view real_dir, std::string_view name, const Span<const std::string_view> exts) const {
+std::string DirectoryTree::ProbeUnlistedFile(std::string_view dir_key, std::string_view real_dir, std::string_view name, const Span<const std::string_view> exts, bool check_dir) const {
 	if (!fs) {
 		return "";
+	}
+
+	if (check_dir) {
+		// Only probe in directories that exist to avoid useless file system
+		// accesses. The result is cached under a key no file can have.
+		std::string key = FileFinder::MakePath(dir_key, "/");
+		auto it = Find(probe_cache, key);
+		bool exists;
+		if (it != probe_cache.end()) {
+			exists = !it->second.empty();
+		} else {
+			exists = fs->IsDirectory(real_dir, true);
+			if (exists) {
+				Output::Debug("Directory cannot be enumerated but is accessible: {}", real_dir);
+			}
+			InsertSorted(probe_cache, std::move(key), std::string(exists ? "1" : ""));
+		}
+
+		if (!exists) {
+			return "";
+		}
 	}
 
 	auto probe = [&](std::string_view ext) -> std::string {
