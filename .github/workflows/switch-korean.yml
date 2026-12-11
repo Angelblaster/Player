@@ -40,8 +40,9 @@ jobs:
           apt-get update
           apt-get install -yqq --no-install-recommends --no-install-suggests \
             ca-certificates build-essential cmake ninja-build meson git \
-            autoconf autoconf-archive automake autotools-dev libtool \
-            sed gawk patch perl pkg-config curl unzip zip python3 python3-pip
+            autoconf autoconf-archive automake autotools-dev libtool libltdl-dev \
+            gettext sed gawk patch perl pkg-config curl unzip zip xz-utils bzip2 \
+            python3 python3-pip
           pip3 config set global.break-system-packages true || true
           pip3 install --upgrade meson || true
 
@@ -60,9 +61,9 @@ jobs:
           ref: ${{ env.BUILDSCRIPTS_REF }}
           path: buildscripts
 
-      - name: Cache toolchain
+      - name: Restore toolchain cache
         id: toolchain
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             buildscripts/switch/include
@@ -76,6 +77,18 @@ jobs:
         run: |
           cd buildscripts/switch
           ./0_build_everything.sh
+
+      # Saved right away: A failure in the following steps does not discard it
+      - name: Save toolchain cache
+        if: steps.toolchain.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            buildscripts/switch/include
+            buildscripts/switch/lib
+            buildscripts/switch/share
+            buildscripts/switch/bin
+          key: easyrpg-toolchain-switch-${{ env.BUILDSCRIPTS_REF }}-v1
 
       - name: Configure
         run: |
