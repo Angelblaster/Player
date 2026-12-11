@@ -149,6 +149,23 @@ private:
 	/** lowered dir (full path from root) of missing directories */
 	mutable std::vector<std::string> dir_missing_cache;
 
+	/**
+	 * Looks for a file that is not part of the directory listing by accessing
+	 * it directly. Used on platforms where enumerating a directory does not
+	 * return all entries (see EP_FS_PROBE_UNLISTED).
+	 *
+	 * @param dir_key lowered dir (full path from root)
+	 * @param real_dir real dir (full path from root)
+	 * @param name Name of the file to search
+	 * @param exts List of file extensions to probe
+	 * @return Path to file or empty string when not found
+	 */
+	std::string ProbeUnlistedFile(std::string_view dir_key, std::string_view real_dir, std::string_view name, const Span<const std::string_view> exts) const;
+
+	/** lowered file (full path from root) -> real file, empty when missing */
+	using probe_cache_pair = std::pair<std::string, std::string>;
+	mutable std::vector<probe_cache_pair> probe_cache;
+
 	static bool WildcardMatch(const std::string_view& pattern, const std::string_view& text);
 
 	template<class T>

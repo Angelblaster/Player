@@ -225,7 +225,9 @@ void Player::Run() {
 	// emscripten implemented in main.cpp
 	// libretro invokes the MainLoop through a retro_run-callback
 #else
-	while (Transition::instance().IsActive() || (Scene::instance && Scene::instance->type != Scene::Null)) {
+	// DisplayUi is gone after Player::Exit(): Do not enter the main loop again,
+	// e.g. when the system requested the exit while a transition was running
+	while (DisplayUi && (Transition::instance().IsActive() || (Scene::instance && Scene::instance->type != Scene::Null))) {
 		MainLoop();
 	}
 #endif

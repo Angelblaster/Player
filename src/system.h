@@ -78,6 +78,10 @@
 #  define SUPPORT_JOYSTICK
 #  define SUPPORT_JOYSTICK_AXIS
 #  define USE_CUSTOM_FILEBUF 16 * 1024
+// The file system service of Horizon does not return entries with non-ASCII
+// names (e.g. Korean) when a directory on the SD card is enumerated.
+// Probe such files directly when they are missing in the directory listing.
+#  define EP_FS_PROBE_UNLISTED
 #elif defined(PLAYER_AMIGA) && !defined(__AROS__)
 #  define SUPPORT_ZOOM
 #  define SUPPORT_MOUSE

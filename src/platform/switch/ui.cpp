@@ -102,6 +102,9 @@ namespace {
 	};
 
 	bool is_docked = false;
+
+	// Set when the system (HOME menu) asked the application to close
+	bool exit_requested = false;
 }
 
 static void initEgl() {
@@ -214,6 +217,7 @@ static void appletHookCallback(AppletHookType hook, void* param) {
 
 	switch (hook) {
 		case AppletHookType_OnExitRequest:
+			exit_requested = true;
 			Output::Debug("Got close request from home menu.");
 			break;
 
@@ -375,6 +379,18 @@ NxUi::NxUi(int width, int height, const Game_Config& cfg) : BaseUi(cfg) {
 }
 
 NxUi::~NxUi() {
+	if (exit_requested) {
+		// The application is closed through the HOME menu while the exit is
+		// locked (see main.cpp). Everything persistent (settings, global save,
+		// logfile) was already written by Player::Exit() at this point.
+		// Release the lock right now: The system terminates the process
+		// immediately afterwards. The remaining teardown runs in the
+		// background state where the audio output and the display are
+		// suspended and it can block until the system gives up and reports
+		// that the software was closed because of an error.
+		appletUnlockExit();
+	}
+
 	glBindVertexArray(0);
 	glUseProgram(0);
 
@@ -392,6 +408,7 @@ NxUi::~NxUi() {
 bool NxUi::ProcessEvents() {
 	// handle system events
 	if (!appletMainLoop()) {
+		exit_requested = true;
 		return false;
 	}
 
@@ -506,15 +523,15 @@ void NxUi::ToggleTouchUi() {
 }
 
 void NxUi::vGetConfig(Game_ConfigVideo& cfg) const {
-	cfg.renderer.Lock("Switch NX (Software)");
+	cfg.renderer.Lock("Switch NX (소프트웨어)");
 	cfg.stretch.SetOptionVisible(true);
 	cfg.touch_ui.SetOptionVisible(true);
 
 	if (is_docked) {
 		cfg.touch_ui.SetLocked(true);
-		cfg.touch_ui.SetDescription("Only available in handheld mode");
+		cfg.touch_ui.SetDescription("휴대 모드에서만 사용할 수 있습니다");
 	} else if (cfg.stretch.Get()) {
 		cfg.touch_ui.SetLocked(true);
-		cfg.touch_ui.SetDescription("Not available when stretch is enabled");
+		cfg.touch_ui.SetDescription("화면 늘리기가 켜져 있으면 사용할 수 없습니다");
 	}
 }

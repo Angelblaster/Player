@@ -21,6 +21,8 @@
 #include "output.h"
 #include "platform.h"
 #include "player.h"
+#include "system.h"
+#include "utils.h"
 #include <lcf/reader_util.h>
 
 //#define EP_DEBUG_DIRECTORYTREE
@@ -193,6 +195,9 @@ DirectoryTree::DirectoryListType* DirectoryTree::ListDirectory(std::string_view 
 void DirectoryTree::ClearCache(std::string_view path) const {
 	DebugLog("ClearCache: {}", path);
 
+	// Probing is rare, a simple full invalidation is sufficient
+	probe_cache.clear();
+
 	if (path.empty()) {
 		fs_cache.clear();
 		dir_cache.clear();
@@ -265,10 +270,63 @@ std::string DirectoryTree::FindFile(const DirectoryTree::Args& args) const {
 		}
 	}
 
+#ifdef EP_FS_PROBE_UNLISTED
+	if (!args.process_wildcards && !name.empty() && !Utils::StringIsAscii(name)) {
+		auto probed_path = ProbeUnlistedFile(dir_key, dir_it->second, name, args.exts);
+		if (!probed_path.empty()) {
+			DebugLog("FindFile Found (probe): {} | {} | {}", dir, name, probed_path);
+			return probed_path;
+		}
+	}
+#endif
+
 	if (args.file_not_found_warning) {
 		Output::Debug("Cannot find: {}/{}", dir, name);
 	}
 	DebugLog("FindFile Not Found: {} | {}", dir, name);
+
+	return "";
+}
+
+std::string DirectoryTree::ProbeUnlistedFile(std::string_view dir_key, std::string_view real_dir, std::string_view name, const Span<const std::string_view> exts) const {
+	if (!fs) {
+		return "";
+	}
+
+	auto probe = [&](std::string_view ext) -> std::string {
+		std::string filename = ToString(name) + ToString(ext);
+		std::string key = FileFinder::MakePath(dir_key, make_key(filename));
+
+		auto it = Find(probe_cache, key);
+		if (it != probe_cache.end()) {
+			return it->second;
+		}
+
+		// The file is accessed with the name requested by the game.
+		// This is sufficient because the affected file systems are not
+		// case sensitive.
+		std::string full_path = FileFinder::MakePath(real_dir, filename);
+		if (!fs->IsFile(full_path)) {
+			full_path.clear();
+		} else {
+			Output::Debug("File missing in directory listing but accessible: {}", full_path);
+		}
+
+		InsertSorted(probe_cache, std::move(key), std::string(full_path));
+
+		return full_path;
+	};
+
+	if (exts.empty()) {
+		return probe("");
+	}
+
+	for (const auto& ext : exts) {
+		auto full_path = probe(ext);
+		if (!full_path.empty()) {
+			return full_path;
+		}
+	}
 
 	return "";
 }
